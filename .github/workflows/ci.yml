@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch MacKernelSDK
+        run: git clone --depth 1 https://github.com/acidanthera/MacKernelSDK.git MacKernelSDK
+
+      - name: Build kext
+        run: |
+          chmod +x build.sh
+          SDK="$GITHUB_WORKSPACE/MacKernelSDK" ./build.sh
+
+      - name: Verify metadata, architecture, and signature
+        run: |
+          plutil -lint out/DeWedgeXHCI51ED.kext/Contents/Info.plist
+          lipo -info out/DeWedgeXHCI51ED.kext/Contents/MacOS/DeWedgeXHCI51ED | grep -q x86_64
+          codesign --verify --verbose=1 out/DeWedgeXHCI51ED.kext
+
+      - name: Check docs for private data
+        run: |
+          ! grep -RInE '(Serial Number|System UUID|MLB|ROM=|boot-args|-v keepsyms|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})' README.md SECURITY.md CONTRIBUTING.md
+
+      - name: Upload kext artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeWedgeXHCI51ED-kext
+          path: out/DeWedgeXHCI51ED.kext
+          if-no-files-found: error
