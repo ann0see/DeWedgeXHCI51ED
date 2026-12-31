@@ -66,8 +66,9 @@ prefetch-related based on research; its exact hardware meaning is undocumented.
 
 3. Validate the OpenCore configuration with `ocvalidate` and reboot.
 
-The release zip contains an ad-hoc signed build. The test stick used the same
-binary with its signature removed.
+The release zip contains an ad-hoc signed build. The same signed v1.0.0 build
+was installed in both the internal ESP and boot stick and booted from the
+internal ESP with `DeWedgeStatus=ok`.
 
 To verify after boot:
 
@@ -133,6 +134,9 @@ classes; none is a fix for `8086:51ed` on macOS.
 
 ### Validation so far
 
+- Minimal `DeWedgeXHCI51ED` loads at boot through OpenCore on consecutive
+  boots and reports `DeWedgeStatus=ok` with verified readback, including v1.0.0
+  booted from the internal ESP.
 - A minimal-kext-only soak with bit 15 set at boot ran clean for 11 h 25 min,
   including an ~11 min sleep/wake cycle. The kext stayed loaded with
   `DeWedgeStatus=ok`; no slow Stop Endpoint or enumeration failures occurred.
